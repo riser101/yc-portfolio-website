@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yousuf Syed - Engineer & Builder</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; }
+        header { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 20px; }
+        h1 { color: #007bff; }
+        h2 { color: #0056b3; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        section { margin: 40px 0; }
+        .project { border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #f9f9f9; }
+        img { width: 100%; height: auto; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; cursor: zoom-in; } /* Full-width for readability; zoom cursor */
+        code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+        pre { background: #f4f4f4; padding: 10px; overflow-x: auto; border-radius: 4px; }
+        .metric { font-weight: bold; color: #28a745; }
+        .testimonial { font-style: italic; border-left: 4px solid #007bff; padding-left: 15px; margin: 10px 0; }
+        footer { text-align: center; font-size: 0.9em; color: #666; }
+        .gallery-container { position: relative; margin-bottom: 20px; }
+        .thumbnail-gallery { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; padding: 10px 0; scroll-behavior: smooth; }
+        .thumbnail { width: 120px; height: auto; cursor: pointer; border: 1px solid #ddd; border-radius: 4px; transition: transform 0.2s; flex-shrink: 0; }
+        .thumbnail:hover { transform: scale(1.05); }
+        .scroll-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; z-index: 1; }
+        .scroll-arrow:hover { background: rgba(0,0,0,0.7); }
+        .scroll-left { left: -15px; }
+        .scroll-right { right: -15px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Yousuf Syed</h1>
+    <p>Full-Stack Engineer | AI Builder | Ex-Viu (Scaled to Millions of Users)</p>
+    <p>Building AI-powered tools that drive real impact. Shipped rec systems handling 2B+ interactions and a speech therapy app in 5 weeks. Seeking YC to scale my next venture.</p>
+    <a href="https://linkedin.com/in/iamyousufsyed" target="_blank">LinkedIn</a> | <a href="https://github.com/riser101" target="_blank">GitHub</a> | <a href="mailto:your@email.com">Email</a>
+</header>
+
+<section id="viu">
+    <h2>At Viu: Architected Recommendation Engines (2020-2024)</h2>
+    <div class="project">
+        <p>Led engineering on Southeast Asia's leading streaming platform (overtook Netflix in subs in 2021). Built collaborative filtering and DL-based rec systems processing 2B+ daily interactions, reducing user drop-off by <span class="metric">15%</span>. Built custom A/B test framework for faster country-wise model deploys and iterations, and built personalized homepage row ordering. Managed teams through Viu-Vuclip merger amid COVID, prioritizing high-impact integrations. Scaled event-driven discounting handling 10K+ reqs/sec across partners, generating <span class="metric">50% of revenue</span>.</p>
+        
+        <h3>VIU ML Recommendation Engine Architecture </h3>
+        <img src="./VIU-ML-Recommendation-Engine-Architecture-2023.drawio.png" alt="VIU ML Recommendation Engine Architecture - 15% Drop-off Reduction" onclick="window.open(this.src, '_blank');"> <!-- Click to open full-size in new tab -->
+        <p><em>My principal engineer design (Nov 2020): Shows core architecture with business impacts like -15% drop-off from A/B tests on 2M users, P95 85ms latency, and 94% cache hit rate. Click to enlarge.</em></p>
+        
+        <h3>Internal ML Recommendation Pipeline Sequence </h3>
+        <img src="./Internal-ML-Recommendation-Sequence.drawio.png" alt="Internal ML Recommendation Pipeline Sequence - 85ms P95 Latency" onclick="window.open(this.src, '_blank');"> <!-- Click to open full-size in new tab -->
+        <p><em>My implementation: Detailed sequence flow with 85ms P95 latency, 60% latency reduction via async, and innovations like custom rate limiting and cold start fallback. Click to enlarge.</em></p>
+        
+        <!-- Placeholder for Orchestrator Chart - Add space here for the third chart -->
+        <h3>Custom A/B testing experimentation framework Chart </h3>
+        <img src="./VIU_AB_Testing_Professional.drawio.png" alt="Orchestrator Chart Placeholder" onclick="window.open(this.src, '_blank');">
+        
+        <h3>Key Code Snippet (Java/Spring Boot - Recommendation Controller)</h3>
+        <pre><code> // Excerpt from RecommendationsController.java (anonymized)
+  @CrossOrigin(origins = "*")
+  @GetMapping(value = "/relatedInternal")
+  public ResponseEntity<String> getRelatedInternal(@RequestHeader(value = "x-viu-auth", required = false) String authToken,
+                                                   @RequestHeader(value = "authorization", required = false) final String authorization,
+                                                   @ModelAttribute final RecommendationRequest recommendationRequest,
+                                                   HttpServletRequest httpServletRequest) {
+
+      try {
+          // JWT validation and auth token processing
+          / Performance monitoring with StopWatch
+          final StopWatch stopWatch = new StopWatch();
+          stopWatch.start();
+
+          if (recommendationRequest.getUserid() == null || "null".equals(recommendationRequest.getUserid())) {
+              recommendationRequest.setUserid(optional.get());
+          }
+          recommendationRequest.setIsDrmEnabled(extractHeaders(httpServletRequest));
+
+          // Service call with conditional logic for internal vs meta recommendations
+          final JSONObject recommendation;
+          if (internalDivisionService.checkUserId(recommendationRequest.getUserid())) {
+              recommendation = completedRecommendationService.getInternalMetaResponse(authToken, recommendationRequest, false, "internalMetaRecommendation");
+          } else {
+              recommendation = completedRecommendationService.getInternalResponse(authToken, recommendationRequest, false, "internalRecommendation");
+          }
+
+          stopWatch.stop();
+          googleServiceEndpoint.set(stopWatch.getLastTaskTimeMillis());
+
+          if (checkForNoContent(recommendation)) {
+              return ResponseEntity.noContent().build();
+          }
+          return ResponseEntity.ok(recommendation.toString());
+      } catch (final RuntimeException e) {
+          log.error("Error in getRelatedInternal, {}", e);
+          return ResponseEntity.badRequest().body(e.getMessage());
+      }
+  }</code></pre>
+        <p><em>This controller uses collaborative filtering technique under the hood to create a "Top Picks For You" content row, contributing to <span class="metric">15% drop-off reduction</span>.</em></p>
+        
+        <h3>Impact Metrics</h3>
+        <ul>
+            <li><span class="metric">2B+ daily interactions processed</span> – Scaled infrastructure to handle peak loads without downtime.</li>
+            <li><span class="metric">10K+ reqs/sec</span> – Event systems integrated with hundreds of partners.</li>
+            <li><span class="metric">50% revenue from my discounting features</span> – Drove monetization in competitive market (ref: <a href="https://variety.com/2021/biz/asia/viu-netflix-southeast-asia-svod-subscriptions-1235035440/" target="_blank">Variety Article</a>).</li>
+            <li><span class="metric">15% drop-off reduction</span> – Via recommdaton systems and A/B framework for model iterations.</li>
+        </ul>
+        
+        <h3>LinkedIn References</h3>
+        <p class="testimonial">"Yousuf was instrumental in turning hackathon ideas into scalable features... quick learner with excellent production work." – Vaibhavi Gondil, Former Manager</p>
+        <p class="testimonial">"Pragmatic approach to cloud tech; great team addition." – Koushik Kulkarni, Former Manager</p>
+        <!-- Add more if you get updated ones -->
+    </div>
+</section>
+
+<section id="rhotacism">
+    <h2>Rhotacism App: AI Speech Therapy (Built in 5 Weeks, 2025)</h2>
+    <div class="project">
+        <div class="gallery-container">
+            <button class="scroll-arrow scroll-left" onclick="document.querySelector('.thumbnail-gallery').scrollBy(-130, 0)">‹</button>
+            <div class="thumbnail-gallery">
+                <img src="./IMG_8683.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8684.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8685.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8687.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8688.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8690.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8692.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8693.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+                <img src="./IMG_8694.PNG" alt="Rhotacism App Screenshot" class="thumbnail" onclick="window.open(this.src, '_blank');">
+            </div>
+            <button class="scroll-arrow scroll-right" onclick="document.querySelector('.thumbnail-gallery').scrollBy(130, 0)">›</button>
+        </div>
+        <p>Solo-built AI app using GPT-4 for speech therapy. Generates clinical reports on R-sound patterns, offers real-time feedback in convos, 6 exercise types, and weekly tracking. Beta-tested with 50+ users; 100% reported pronunciation gains by the end of 1st week & confidence boost. Light weight, no backend systems involved.</p>
+        
+        <h3>Key Features</h3>
+        <ul>
+            <li>A carefully designed and proven propreitary program of oral-motor excercises to completely cure rhotacism.</li>
+            <li>AI powered practice tools: conversation practice realtime feedback, AI feedback on production of user's 'R' sound.</li>
+            <li>Real-time GPT-4 prompting for feedback – <span class="metric">99% accuracy in sound detection</span>.</li>
+            <li>Weekly comparative analysis & progress tracking.</li>
+        </ul>
+
+        <h3>Traction</h3>
+        <ul>
+            <li><span class="metric">50+ beta users</span> – Early feedback loops with therapists.</li>
+            <li><span class="metric">Projected $1K/mo revenue</span> – Launching freemium model soon.</li>
+        </ul>
+    </div>
+</section>
+<footer>
+    <p>© 2025 Yousuf Syed | Built with grit for YC S25</p>
+</footer>
+
+</body>
+</html>
